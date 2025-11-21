@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday — Nikitha (The Strong Woman)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* COLOURS - left unchanged as requested */
+  --bg-left:#f3e8ff; /* moonlight lavender */
+  --bg-right:#fff5ee; /* soft peach */
+  --card:#ffffff;
+  --deep:#2f2540;
+  --muted:#6f6076;
+  --accent1:#caa6ff;
+  --accent2:#ffd3e8;
+  --halo: rgba(180,200,255,0.12);
+  --feather: rgba(255,255,255,0.9);
+  --roast-lav: rgba(220,210,255,0.85);
+  --roast-pink: rgba(255,225,235,0.92);
+  --roast-yellow: rgba(255,245,210,0.95);
+  --roast-peach: rgba(255,238,230,0.95);
+
+  /* TIMING CHANGES */
+  --slow: 1000ms;
+  --reveal: 3500; /* 3.5s per line (user requested) */
+}
+
+/* Base reset */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(135deg,var(--bg-left),var(--bg-right));-webkit-font-smoothing:antialiased;color:var(--deep)}
+.container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:100%;max-width:1100px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,255,255,0.95));box-shadow:0 30px 80px rgba(40,30,60,0.08);padding:18px;position:relative;overflow:hidden}
+.background-quote{position:absolute;inset:auto 0 10% 0;font-size:52px;opacity:0.035;text-align:center;color:#3b2a4a;transform:translateY(-10px);pointer-events:none;z-index:0}
+.header{display:flex;gap:12px;align-items:center;position:relative;z-index:2}
+.avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ffd6ee,#e7d7ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--deep)}
+.title{font-size:22px;margin:0}
+.subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+.poem{font-size:13px;color:#8b6f88;margin-top:6px;font-style:italic}
+.since{font-size:13px;color:var(--muted);margin-left:auto;background:linear-gradient(90deg,rgba(255,250,245,0.96), #fff);padding:8px;border-radius:10px;font-weight:700;display:none}
+
+/* stage visuals */
+.stage{margin-top:18px;border-radius:12px;padding:14px;background:transparent;display:flex;flex-direction:column;align-items:center;position:relative;min-height:420px;z-index:2}
+.halo{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:86%;height:48%;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,var(--halo), rgba(255,255,255,0));filter:blur(28px);opacity:0.98;z-index:1}
+/* breathing halo animation */
+@keyframes haloBreath {
+  0% { transform: translate(-50%,-50%) scale(0.995); opacity:0.86; }
+  50% { transform: translate(-50%,-50%) scale(1.02); opacity:1; }
+  100% { transform: translate(-50%,-50%) scale(0.995); opacity:0.86; }
+}
+.halo { animation: haloBreath 14s ease-in-out infinite; }
+
+.particle-layer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.feather-layer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.car-wrap{width:100%;display:flex;align-items:center;justify-content:center;padding:8px;z-index:3}
+#car{width:74%;max-width:840px;transition:transform 900ms cubic-bezier(.22,.9,.25,1)}
+
+/* gentle car glow - subtle, using filter on svg group (will be applied in SVG) */
+.car-glow { filter: drop-shadow(0 12px 24px rgba(255,200,230,0.08)); }
+
+/* controls */
+.controls{display:flex;gap:12px;align-items:center;justify-content:flex-start;margin-top:14px;z-index:3}
+.btn{padding:12px 16px;border-radius:14px;border:0;font-weight:800;cursor:pointer;font-size:14px;box-shadow:0 12px 30px rgba(60,40,80,0.06)}
+.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;position:relative}
+.ghost{background:#fff;color:var(--deep);border:1px solid rgba(120,80,160,0.06)}
+
+/* ensure inline controls buttons always clickable (fix for overlap issues) */
+.inline-controls button {
+  pointer-events: auto !important;
+  z-index: 99999 !important;
+  position: relative;
+}
+
+/* message area */
+.messages-wrap { position: relative; margin-top:18px; border-radius:14px; overflow:hidden; }
+.message-particles { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.messages{position:relative; z-index:2; padding:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,255,255,0.96));max-height:62vh;overflow:auto; }
+.line{opacity:0;transform:translateY(18px);transition:opacity 1s ease, transform 1s ease;margin:10px 0;color:var(--deep);font-size:16px;line-height:1.5}
+.line.visible{opacity:1;transform:translateY(0)}
+.small{font-size:13px;color:var(--muted)}
+.inline-controls{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.range{width:170px}
+
+/* highlight accents (kept subtle to match pastel pink) */
+.highlight-yellow{background: linear-gradient(90deg, rgba(255,240,150,0.12), transparent); padding:2px 6px; border-radius:6px;}
+.highlight-blue{background: linear-gradient(90deg, rgba(120,200,255,0.08), transparent); padding:2px 6px; border-radius:6px}
+
+/* roast bubble styles (kept original colours but brighter borders) */
+.roast{width:94%;max-width:940px;margin:12px auto;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,255,255,0.98));box-shadow:0 8px 30px rgba(120,80,160,0.04);position:relative;opacity:0;transform:translateY(12px);transition:opacity 1s,transform 1s}
+.roast.show{opacity:1;transform:none}
+.roast .spark{position:absolute;left:12px;top:-10px;font-size:18px}
+.roast .bubble-text{font-size:15px;color:#4a2f4a;font-weight:700}
+.roast.lavender{background:linear-gradient(180deg,var(--roast-lav), rgba(255,255,255,0.95));border:2px solid rgba(165,140,255,0.28)}
+.roast.pink{background:linear-gradient(180deg,var(--roast-pink), rgba(255,255,255,0.95));border:2px solid rgba(255,170,195,0.28)}
+.roast.yellow{background:linear-gradient(180deg,var(--roast-yellow), rgba(255,255,255,0.95));border:2px solid rgba(240,210,100,0.2)}
+.roast.peach{background:linear-gradient(180deg,var(--roast-peach), rgba(255,255,255,0.95));border:2px solid rgba(255,200,180,0.18)}
+.roast.care{background:linear-gradient(180deg,rgba(255,250,245,0.98), rgba(255,255,255,0.98));border:2px solid rgba(230,210,220,0.08)}
+
+/* next counter & footer */
+.next-counter{margin-top:12px;text-align:center;font-size:15px;color:var(--muted);font-weight:700;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#fff,#fff);box-shadow:0 8px 20px rgba(220,200,230,0.04);display:none}
+.footer-note{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+
+/* final feather-heart */
+.feather-heart{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:22px;background:linear-gradient(180deg,#fff4f8,#fffafc);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(120,80,160,0.08);opacity:0;transform:translateY(10px);transition:opacity 900ms,transform 900ms;z-index:999}
+.feather-heart.show{opacity:1;transform:none}
+
+/* fade out overlay */
+.fade-overlay{position:fixed;inset:0;background:rgba(255,255,255,0);pointer-events:none;transition:background 1600ms ease;z-index:1000}
+
+/* PROGRESS BAR + BUTTERFLY */
+#progressContainer{
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  max-width:980px;
+  z-index: 1200;
+  pointer-events: none; /* keeps UI elements clickable */
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+#progressBarWrap {
+  width: 100%;
+  height: 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  position: relative;
+  overflow: visible;
+}
+#progressBar{
+  width: 0%;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ffb6da, #ffe38e, #aee3ff);
+  transition: width 0.5s ease;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.06);
+  animation: barPulse 3.5s ease-in-out infinite;
+}
+
+/* soft pulse for bar */
+@keyframes barPulse {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(1.12); }
+  100% { filter: brightness(1); }
+}
+
+/* butterfly positioned absolutely along the bar */
+#progressButterfly{
+  position: absolute;
+  top: -14px;
+  left: 0%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  pointer-events: none;
+  text-shadow:
+    0 0 6px rgba(255, 200, 255, 0.45),
+    0 0 12px rgba(255, 220, 180, 0.35),
+    0 0 18px rgba(180, 220, 255, 0.28);
+  transition: left 400ms cubic-bezier(.22,.9,.25,1);
+}
+
+/* flap animation */
+@keyframes butterflyFlap {
+  0%   { transform: translateX(-50%) scale(1) rotate(0deg); }
+  50%  { transform: translateX(-50%) scale(1.08) rotate(-4deg); }
+  100% { transform: translateX(-50%) scale(1) rotate(0deg); }
+}
+@keyframes butterflyHop {
+  0%   { transform: translateX(-50%) translateY(0); }
+  50%  { transform: translateX(-50%) translateY(-2px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+#progressButterfly { animation: butterflyFlap 3.8s ease-in-out infinite; }
+
+/* numbers */
+#progressNumbers{
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* responsive */
+@media (max-width:900px){
+  .card{padding:12px;border-radius:12px}
+  #car{width:95%}
+  .title{font-size:18px}
+  .avatar{width:48px;height:48px}
+  .background-quote{font-size:34px}
+  #progressContainer { width: 94%; bottom: 12px; }
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <main class="card" role="main" aria-labelledby="title">
+      <div class="background-quote">Strong woman. Soft heart.</div>
+
+      <div class="header">
+        <div class="avatar">N</div>
+        <div>
+          <div id="title" class="title">Happy Birthday, Nikitha — The Strong Woman</div>
+          <div class="subtitle">Open, press <em>Start the Car</em>, and enjoy the message 🎁</div>
+          <div class="poem">the sunshine that warms storms into calm.</div>
+        </div>
+        <div id="sinceCounter" class="since" aria-hidden="true"></div>
+      </div>
+
+      <div class="halo" id="halo"></div>
+      <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+      <div class="feather-layer" id="featherLayer" aria-hidden="true"></div>
+
+      <section class="stage" id="stage">
+        <div class="car-wrap">
+          <!-- pink car SVG (unchanged) -->
+          <svg id="car" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pink sports car">
+            <ellipse cx="400" cy="250" rx="240" ry="28" fill="rgba(120,80,120,0.06)"/>
+            <g id="carBody" class="car-glow">
+              <path d="M120 200 Q140 150 220 140 L540 140 Q600 140 640 170 L700 210 Q680 230 620 230 L200 230 Q160 230 120 200 Z" fill="#ffd6e6" stroke="#ffb6da" stroke-width="2"/>
+              <path d="M260 140 Q320 110 420 110 Q500 110 540 140" fill="#eef6ff" stroke="#cfe8ff" stroke-width="2" />
+              <g>
+                <circle cx="250" cy="240" r="30" fill="#2b2b2b"/>
+                <circle cx="250" cy="240" r="18" fill="#ffd6e6"/>
+                <circle cx="570" cy="240" r="30" fill="#2b2b2b"/>
+                <circle cx="570" cy="240" r="18" fill="#ffd6e6"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <div class="controls">
+        <button id="startBtn" class="btn primary">Start the Car 🚗💨</button>
+        <button id="skipBtn" class="btn ghost">If you don’t have patience, click here</button>
+      </div>
+
+      <div class="message-wrapper message-particles" style="position:relative;">
+        <div class="message-particles" id="messageParticles"></div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+      </div>
+
+      <div class="footer-note">Tip: after finishing the flow you'll be prompted to download a response file you can share with Pragadeesh.</div>
+    </main>
+  </div>
+
+  <!-- PROGRESS BAR + BUTTERFLY -->
+  <div id="progressContainer" aria-hidden="true">
+    <div id="progressBarWrap">
+      <div id="progressBar"></div>
+      <div id="progressButterfly">🦋</div>
+    </div>
+    <div id="progressNumbers">0 / 0</div>
+  </div>
+
+  <div id="featherHeart" class="feather-heart" title="From Pragadeesh">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 20s-7-4.35-9-6.6C1.5 11.8 3 8 6 6c2.5-1.6 5.5.5 6 2 .5-1.5 3.5-3.6 6-2 3 2 4.5 5.8 3 7.4-2 2.2-9 6.2-9 6.2z" fill="#ffd6e6" stroke="#ffb6da" stroke-width="0.4"/>
+    </svg>
+  </div>
+
+  <div id="fadeOverlay" class="fade-overlay"></div>
+
+<script>
+/* ====== Config & script text ====== */
+const REVEAL_MS = 3500; // 3.5 seconds as requested
+const FADE_IN_MS = 1000; // 1.0s fade-in
+const FINAL_FADE_DELAY = 120000; // 2 minutes after final message
+const BIRTH_ISO = '2004-11-21T00:00:00Z';
+
+/* ====== FINAL REWRITTEN SCRIPT - exactly as approved ====== */
+const SCRIPT = {
+  introPrompt: "Sorry for this, strong woman — I need a few answers to continue.\nCan I get your permission for that?",
+  askRating: "Thank you — that actually means a lot.\nFirst: on a scale of 1 to 10… how was your day today?",
+  goodDayLines: [
+    "That’s really good to hear — genuinely makes me happy for you.",
+    "Hold onto that feeling, Nikitha. You deserve days that feel light.",
+    "Keep going just like this… you’re doing better than you think."
+  ],
+  roast_overthink: [
+    "Good day ah? First time in history the strong woman paused overthinking for five minutes 😌",
+    "You probably still worried about the weather, the food, and two imaginary problems though 😂"
+  ],
+  badDayLines: [
+    "Hey… rough days happen. I’m sorry today felt heavy for you.",
+    "But even on days like this, you’re still standing — that’s strength.",
+    "I genuinely feel sad that you had to go through that, Nikitha.",
+    "If there’s ever something I can do, just tell me. I’ll try."
+  ],
+  roast_lowday: [
+    "Okay so the day didn’t go great…",
+    "pretty sure at least three people still felt your energy without you saying a word 😂",
+    "Don’t worry — that’s just who you are. Quiet but strong 😉"
+  ],
+  birthdayBlock: [
+    "Happy Birthday, NIKITHA CATHRYN.N 🌸",
+    "",
+    "I didn’t forget your birthday — I just didn’t want to disturb your morning peace.",
+    "We both know you don’t have patience for long messages, so I wanted to send this at the end of the day.",
+    "",
+    "Thank you for being in my life in your own way.",
+    "I hope you reached your 50 kg goal… or at least got closer."
+  ],
+  roast_diet: [
+    "You said you’re dieting to hit 50 kg before your birthday…",
+    "But you cook like a five-star chef and then forget to eat 😏",
+    "Pretty sure your stove works harder than your appetite 😂"
+  ],
+  birthdayBlockCont: [
+    "",
+    "My wishes for you: your PhD, your FIA dream, your 911, and the gym consistency you wanted.",
+    "",
+    "You didn’t deserve the things that hurt you in the past. Let them go — your future is bigger.",
+    "",
+    "Eat well, jojo well, stay hydrated, and please take care of yourself, Nikitha."
+  ],
+  roast_chef: [
+    "You never order food — always cooking like a master-chef…",
+    "And then you eat twice a day like a sleepy panda 😏",
+    "MasterChef: Starving Edition continues 😂"
+  ],
+  afterChef: "Okay, before your patience disappears… I’ll keep this short 😂",
+  patienceQuestion: "Do you still have patience for a few more lines?",
+  personalLines: [
+    "I miss those days — the laughs, the chaos, the small things that felt big.",
+    "We really did have fun together, didn’t we?",
+    "More than anything, I want you to be peaceful, Nikitha.",
+    "Even when things around you change, you still carry that sunshine in you."
+  ],
+  roast_strongbaby: [
+    "You always say you’re this big strong woman…",
+    "But really you’re just a tiny 155 cm hurricane of caring chaos 😌",
+    "Strong? Yes. Mature? Hmm. Adorable? Absolutely 🍼💛"
+  ],
+  personalLinesCont: [
+    "I never want to be the reason you feel irritated or tired anymore.",
+    "If you ever need something — and if I can help — just tell me, Nikitha.",
+    "If I ever said I’d be there, I meant it.",
+    "You matter more than you realise to the people who genuinely see you.",
+    "Even on quiet days, you still move mountains.",
+    "You’re brave, kind, and you deserve soft things."
+  ],
+  roast_karate: [
+    "Yellow belt in karate, right?",
+    "Can’t throw a punch to save your life, but your words? Deadly 😏",
+    "One sentence from you and Sensei would retire 🫡💬"
+  ],
+  roast_wrapup: ["Okay okay — that’s enough roasting. Calm that strong-woman energy ❤️"],
+  closingBeforeWish: "Thanks for being you… and for everything you were in my life.\nAnd I’m sorry for whatever I messed up.",
+  wishPrompt: "If there’s any wish you want me to help with, tell me — if not, it’s completely fine.",
+  roast_care: [
+    "You care too much, love too much, and overthink everything.",
+    "CEO of worrying about everyone except yourself 😌"
+  ],
+  finalGoodNight: "Good night, spice dreams, jojo well, Nikitha 🌙",
+  signature: "- Pragadeesh",
+  fromLine: "💛 From Pragadeesh aka Levi"
+};
+
+/* ====== DOM refs ====== */
+const startBtn = document.getElementById('startBtn');
+const skipBtn = document.getElementById('skipBtn');
+const messages = document.getElementById('messages');
+const featherLayer = document.getElementById('featherLayer');
+const messageParticles = document.getElementById('messageParticles');
+const particleLayer = document.getElementById('particleLayer');
+const sinceCounter = document.getElementById('sinceCounter');
+const featherHeart = document.getElementById('featherHeart');
+const fadeOverlay = document.getElementById('fadeOverlay');
+const progressBar = document.getElementById('progressBar');
+const progressButterfly = document.getElementById('progressButterfly');
+const progressNumbers = document.getElementById('progressNumbers');
+
+let responses = { started_at: new Date().toISOString(), answers: {} };
+let finalFadeHandle = null;
+
+/* ====== util ====== */
+function mk(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ====== PROGRESS TRACKING ====== */
+let totalSteps = 0;
+let currentStep = 0;
+function computeTotalSteps(){
+  totalSteps = 0;
+  for(const k in SCRIPT){
+    const v = SCRIPT[k];
+    if(Array.isArray(v)) totalSteps += v.length;
+    else totalSteps += 1;
+  }
+  totalSteps += 4; // prompts + download UI
+  if(totalSteps < 20) totalSteps = 20;
+}
+function updateProgressUI(){
+  const p = Math.min(1, totalSteps>0 ? (currentStep / totalSteps) : 0);
+  const percent = Math.round(p * 100);
+  progressBar.style.width = percent + "%";
+  progressButterfly.style.left = percent + "%";
+  progressNumbers.textContent = `${currentStep} / ${totalSteps}`;
+
+  // tiny hop animation trigger (premium micro-interaction)
+  progressButterfly.style.animation = 'butterflyFlap 3.8s ease-in-out infinite';
+  // trigger a short hop
+  progressButterfly.style.animation = 'none';
+  void progressButterfly.offsetWidth;
+  progressButterfly.style.animation = 'butterflyFlap 3.8s ease-in-out infinite, butterflyHop 0.45s ease-out 1';
+}
+
+function stepProgress(increment=1){
+  currentStep += increment;
+  updateProgressUI();
+}
+function jumpProgressToFraction(fraction){
+  currentStep = Math.round(totalSteps * fraction);
+  updateProgressUI();
+}
+
+/* ====== reveal + UI insertion helpers (instrumented for progress) ====== */
+function revealLine(text, opts = {}) {
+  const el = mk('div','line', text.replace(/\n/g,'<br>'));
+  if(opts.small) el.classList.add('small');
+  if(opts.highlight==='yellow') el.classList.add('highlight-yellow');
+  if(opts.highlight==='blue') el.classList.add('highlight-blue');
+  messages.appendChild(el);
+  // auto-scroll as reveals happen
+  setTimeout(()=>{ el.classList.add('visible'); el.scrollIntoView({behavior:'smooth', block:'center'}); }, 80);
+  // update progress
+  stepProgress(1);
+  return el;
+}
+function showRoast(lines, variant='lavender'){
+  const wrap = mk('div','roast ' + (variant || 'lavender'));
+  wrap.innerHTML = `<div class="spark">✨</div>` + lines.map(l=>`<div class="bubble-text">${escapeHtml(l)}</div>`).join('');
+  messages.appendChild(wrap);
+  setTimeout(()=>{ wrap.classList.add('show'); wrap.scrollIntoView({behavior:'smooth', block:'center'}); }, 80);
+  // counting each roast line as one step
+  stepProgress(lines.length);
+  return wrap;
+}
+
+/* ====== feather + sparkle visuals ====== */
+let featherInterval=null;
+function spawnFeather(leftPct=10, size=1){
+  const f = mk('div');
+  f.style.position='absolute';
+  f.style.left = (leftPct + Math.random()*70) + '%';
+  f.style.top = (60 + Math.random()*18) + '%';
+  const w = 40 + Math.random()*80;
+  const h = 12 + Math.random()*16;
+  f.style.width = (w * size) + 'px';
+  f.style.height = (h * size) + 'px';
+  f.style.borderRadius = '18px';
+  f.style.background = 'linear-gradient(90deg, rgba(255,255,255,0.98), rgba(235,245,255,0.96))';
+  f.style.opacity = 0.6 + Math.random()*0.3;
+  featherLayer.appendChild(f);
+  const dur = 14000 + Math.random()*12000;
+  const tx = -40 + Math.random()*80;
+  const rot = -24 + Math.random()*48;
+  f.animate([
+    { transform: `translate(0px,0px) rotate(${rot/4}deg)`, opacity: f.style.opacity },
+    { transform: `translate(${tx}px,-240px) rotate(${rot}deg)`, opacity: 0.02 }
+  ], { duration: dur, easing: 'cubic-bezier(.22,.9,.25,1)'});
+  setTimeout(()=> f.remove(), dur+300);
+}
+function spawnSpark(){
+  const s = mk('div');
+  s.style.position='absolute';
+  s.style.left = (20 + Math.random()*60) + '%';
+  s.style.top = (20 + Math.random()*60) + '%';
+  s.style.width = '6px'; s.style.height='6px'; s.style.borderRadius='50%';
+  s.style.background = 'rgba(210,230,255,0.95)';
+  s.style.boxShadow = '0 0 10px rgba(200,220,255,0.6)';
+  featherLayer.appendChild(s);
+  const dur = 7000 + Math.random()*10000;
+  s.animate([{ transform:'translateY(0)', opacity:0.12 },{ transform:'translateY(-60px)', opacity:0.02 }], { duration: dur });
+  setTimeout(()=> s.remove(), dur+300);
+}
+function startFeathers(){ spawnFeather(18,1.1); spawnFeather(36,0.95); spawnFeather(54,1.15); spawnFeather(72,0.9); featherInterval = setInterval(()=> { spawnFeather(); if(Math.random()>0.5) spawnSpark(); }, 2000); }
+function stopFeathers(){ if(featherInterval) clearInterval(featherInterval); }
+
+/* ====== message-particles (soft particles behind messages) ====== */
+let msgParticleInterval = null;
+function spawnMsgParticle(){
+  const p = mk('div');
+  p.style.position='absolute';
+  p.style.pointerEvents='none';
+  p.style.borderRadius='50%';
+  p.style.left = (5 + Math.random()*90) + '%';
+  p.style.top = (10 + Math.random()*80) + '%';
+  const size = 4 + Math.random()*10;
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  if(Math.random() > 0.5){
+    p.style.background = 'rgba(255,230,160,0.12)';
+  } else {
+    p.style.background = 'rgba(180,220,255,0.10)';
+  }
+  p.style.opacity = 0.06 + Math.random()*0.18;
+  messageParticles.appendChild(p);
+  const dur = 8000 + Math.random()*9000;
+  const tx = -10 + Math.random()*20;
+  const ty = -30 - Math.random()*20;
+  p.animate([
+    { transform: 'translateY(0px) scale(1)', opacity: p.style.opacity },
+    { transform: `translate(${tx}px, ${ty}px) scale(0.8)`, opacity: 0.01 }
+  ], { duration: dur, easing: 'linear' });
+  setTimeout(()=> p.remove(), dur+300);
+}
+function startMessageParticles(){ msgParticleInterval = setInterval(()=> { if(Math.random()>0.45) spawnMsgParticle(); }, 800); }
+function stopMessageParticles(){ if(msgParticleInterval) clearInterval(msgParticleInterval); }
+
+/* ====== counters ====== */
+let sinceInterval=null;
+function startSinceCounter(){
+  const start = new Date(BIRTH_ISO).getTime();
+  function update(){
+    const now = Date.now();
+    let diff = Math.max(0, now - start);
+    const s = Math.floor(diff/1000);
+    const days = Math.floor(s/86400);
+    const weeks = Math.floor(days/7);
+    const hours = Math.floor((s % 86400)/3600);
+    const mins = Math.floor((s % 3600)/60);
+    const secs = s % 60;
+    sinceCounter.textContent = `Since 21/11/2004 — ${days} days • ${weeks} weeks • ${hours} hrs • ${mins} mins • ${secs} s`;
+    sinceCounter.style.display = 'inline-block';
+  }
+  update();
+  sinceInterval = setInterval(update,1000);
+}
+function startNextBirthdayCounter(el){
+  function nextTarget(){
+    const now = new Date();
+    const year = now.getFullYear();
+    let t = new Date(year,10,21,0,0,0);
+    if(now > t) t = new Date(year+1,10,21,0,0,0);
+    return t.getTime();
+  }
+  function update(){
+    const target = nextTarget();
+    const now = Date.now();
+    let diff = Math.max(0, target - now);
+    const s = Math.floor(diff/1000);
+    const days = Math.floor(s/86400);
+    const weeks = Math.floor(days/7);
+    const hours = Math.floor((s % 86400)/3600);
+    const mins = Math.floor((s % 3600)/60);
+    const secs = s % 60;
+    el.textContent = `Time until your next birthday — ${days} days • ${weeks} weeks • ${hours} hrs • ${mins} mins • ${secs} s`;
+    el.style.display = 'block';
+  }
+  update();
+  return setInterval(update, 1000);
+}
+
+/* ====== contextual wish replies ====== */
+function contextualReply(text){
+  const t = (text||'').toLowerCase();
+  if(t.includes('shawarma')) return "Theriyumga pakkaava panniralaam 😏🌯";
+  if(t.includes('i hate you')) return "But I’ll always love you, no matter what ❤️";
+  if(t.includes("don't talk to me") || t.includes('dont talk to me') || t.includes('pesikkavenaam') || t.includes('pesikka vendam') || t.includes('pesikka venda')) {
+    return "Enakku thonuchunga indha response varumnu 😌 Seri vidunga, neenga sonna seridhaan bye… Because I do respect your decision 💔";
+  }
+  if(/\b(diet|50|50kg|50 kg|weight|food)\b/.test(t)) return "Still thinking about that 50 kg goal ah? 😂 Don’t skip meals, chef strong woman.";
+  return "Noted ❤️ I’ll remember that, strong woman.";
+}
+
+/* ====== inline prompts (insert under afterEl) ====== */
+function promptButtons(afterEl, yesText, noText, yesCls='primary', noCls='ghost'){
+  return new Promise(res=>{
+    const wrap = mk('div','inline-controls');
+    wrap.style.marginTop='10px';
+    const y = mk('button','btn '+yesCls, yesText);
+    const n = mk('button','btn '+noCls, noText);
+    y.onclick = ()=> { wrap.remove(); res(true); };
+    n.onclick = ()=> { wrap.remove(); res(false); };
+    wrap.appendChild(y); wrap.appendChild(n);
+    afterEl.insertAdjacentElement('afterend', wrap);
+    wrap.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+}
+function promptRating(afterEl){
+  return new Promise(res=>{
+    const wrap = mk('div'); wrap.className='inline-controls';
+    wrap.style.flexDirection='column'; wrap.style.marginTop='10px';
+    const row = mk('div'); row.style.display='flex'; row.style.gap='8px'; row.style.alignItems='center';
+    const r = mk('input'); r.type='range'; r.min=1; r.max=10; r.value=8; r.className='range';
+    const badge = mk('div','small', r.value); badge.style.fontWeight='700';
+    r.oninput = ()=> badge.textContent = r.value;
+    row.appendChild(r); row.appendChild(badge);
+    const ok = mk('button','btn primary','Submit');
+    ok.onclick = ()=> { wrap.remove(); res(parseInt(r.value,10)); };
+    wrap.appendChild(row); wrap.appendChild(ok);
+    afterEl.insertAdjacentElement('afterend', wrap);
+    wrap.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+}
+function promptText(afterEl){
+  return new Promise(res=>{
+    const wrap = mk('div'); wrap.style.marginTop='10px'; wrap.style.display='flex'; wrap.style.flexDirection='column'; wrap.style.gap='8px';
+    const ta = mk('textarea'); ta.className='range'; ta.style.minHeight='160px'; ta.style.fontSize='15.5px'; ta.style.padding='12px'; ta.style.borderRadius='8px';
+    ta.placeholder = 'Type your wish here (or leave empty)';
+    ta.style.background = '#fff'; ta.style.color = 'var(--deep)'; ta.style.border = '1px solid rgba(200,180,200,0.12)';
+    const row = mk('div'); row.style.display='flex'; row.style.gap='8px'; row.style.justifyContent='center';
+    const save = mk('button','btn primary','Save'); const skip = mk('button','btn ghost','Skip');
+    save.onclick = ()=> { wrap.remove(); res(ta.value.trim()); };
+    skip.onclick = ()=> { wrap.remove(); res(''); };
+    row.appendChild(save); row.appendChild(skip);
+    wrap.appendChild(ta); wrap.appendChild(row);
+    afterEl.insertAdjacentElement('afterend', wrap);
+    ta.focus();
+    wrap.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+}
+
+/* ====== main flow (deterministic) ====== */
+async function runFullFlow(skipRating=false){
+  // initialize progress
+  computeTotalSteps();
+  currentStep = 0;
+  updateProgressUI();
+
+  startBtn.disabled = true; skipBtn.disabled = true;
+  messages.innerHTML = '';
+  startFeathers();
+  startMessageParticles();
+  startSinceCounter();
+  document.getElementById('car').style.transform = 'translateY(-6px) scale(1.02)';
+
+  // 1 permission
+  const introEl = revealLine(SCRIPT.introPrompt);
+  await sleep(350);
+  const perm = await promptButtons(introEl, 'khelu', 'poda');
+  responses.answers.permission = !!perm;
+  if(!perm){
+    showRoast(["Beh beh hehehehe 😂"], 'peach');
+    await sleep(900);
+    revealLine("I understand — I won't ask. Still — happy birthday, NIKITHA 💛");
+    await sleep(1000);
+    await runMainBirthdayBlock();
+    return;
+  }
+
+  // 2 rating
+  const ratingQuestion = revealLine(SCRIPT.askRating);
+  let rating = 8;
+  if(!skipRating){
+    rating = await promptRating(ratingQuestion);
+  }
+  responses.answers.day_rating = rating;
+  if(rating > 5){
+    for(const l of SCRIPT.goodDayLines){ revealLine(l); await sleep(REVEAL_MS); }
+    showRoast(SCRIPT.roast_overthink, 'lavender');
+    await sleep(REVEAL_MS);
+  } else {
+    for(const l of SCRIPT.badDayLines){ revealLine(l); await sleep(REVEAL_MS); }
+    showRoast(SCRIPT.roast_lowday, 'yellow');
+    await sleep(REVEAL_MS);
+  }
+
+  await runMainBirthdayBlock();
+}
+
+async function runMainBirthdayBlock(){
+  for(const l of SCRIPT.birthdayBlock){ revealLine(l); await sleep(REVEAL_MS); }
+  showRoast(SCRIPT.roast_diet, 'lavender');
+  await sleep(REVEAL_MS);
+
+  for(const l of SCRIPT.birthdayBlockCont){ revealLine(l); await sleep(REVEAL_MS); }
+  showRoast(SCRIPT.roast_chef, 'peach');
+  await sleep(REVEAL_MS);
+
+  revealLine(SCRIPT.afterChef);
+  await sleep(REVEAL_MS);
+
+  // patience
+  const patienceEl = revealLine(SCRIPT.patienceQuestion);
+  const keep = await promptButtons(patienceEl, 'yesss', 'poda');
+  responses.answers.keep_reading = !!keep;
+  if(!keep){
+    // if she skips, jump the progress to near-complete (we assume she skipped to the end)
+    jumpProgressToFraction(0.92);
+    showRoast(["Beh — all good, I get it 😌"], 'peach');
+    await sleep(900);
+    revealLine("Okay, I get it. Happy birthday again, NIKITHA.");
+    await sleep(REVEAL_MS);
+    await postWishAndClose();
+    return;
+  }
+
+  for(const l of SCRIPT.personalLines){ revealLine(l); await sleep(REVEAL_MS); }
+  showRoast(SCRIPT.roast_strongbaby, 'pink');
+  await sleep(REVEAL_MS);
+
+  for(const l of SCRIPT.personalLinesCont){ revealLine(l); await sleep(REVEAL_MS); }
+  showRoast(SCRIPT.roast_karate, 'yellow');
+  await sleep(REVEAL_MS);
+
+  showRoast(SCRIPT.roast_wrapup, 'peach');
+  await sleep(REVEAL_MS);
+
+  revealLine(SCRIPT.closingBeforeWish);
+  await sleep(REVEAL_MS);
+
+  await postWishAndClose();
+}
+
+async function postWishAndClose(){
+  const wishEl = revealLine(SCRIPT.wishPrompt);
+  const wish = await promptText(wishEl);
+  responses.answers.wish = wish || null;
+  const reply = contextualReply(wish || '');
+  if(reply){
+    showRoast([reply], 'lavender');
+    await sleep(REVEAL_MS);
+  } else {
+    revealLine("Noted ❤️ I’ll remember that, strong woman.");
+    await sleep(REVEAL_MS);
+  }
+
+  showRoast(SCRIPT.roast_care, 'care');
+  await sleep(REVEAL_MS);
+
+  const nextCounter = mk('div','next-counter');
+  messages.appendChild(nextCounter);
+  nextCounter.scrollIntoView({behavior:'smooth', block:'center'});
+  const nextInt = startNextBirthdayCounter(nextCounter);
+
+  await sleep(900);
+  revealLine(SCRIPT.finalGoodNight);
+  await sleep(900);
+  revealLine(SCRIPT.signature);
+  await sleep(300);
+  revealLine(SCRIPT.fromLine);
+  await sleep(1200);
+
+  // show download/send UI
+  showDownloadUI();
+
+  // final feather-heart appear & schedule final fade 2 minutes after last message
+  setTimeout(()=> { featherHeart.classList.add('show'); animateFeatherHeart(); }, 1500);
+  if(finalFadeHandle) clearTimeout(finalFadeHandle);
+  finalFadeHandle = setTimeout(()=> { fadeOverlay.style.background = 'rgba(255,255,255,0.92)'; }, FINAL_FADE_DELAY);
+}
+
+/* ====== download/send UI (same as previous) ====== */
+function showDownloadUI(){
+  const ts = new Date().toISOString().replace(/[:.]/g,'').slice(0,15);
+  const filename = `birthday_response_${ts}.json`;
+  responses.finished_at = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(responses, null, 2)], { type: 'application/json' });
+  const fileUrl = URL.createObjectURL(blob);
+
+  const note = mk('div'); note.style.marginTop='12px'; note.style.padding='12px'; note.style.borderRadius='10px'; note.style.background='#fff';
+  note.style.textAlign='center';
+  note.innerHTML = `<div>Please click the button below to download your response file.<br>After downloading, please send the file to Pragadeesh so he can have your response.</div>
+    <button id="downloadBtn" class="btn primary" style="margin-top:10px">Download responses</button>`;
+  messages.appendChild(note); note.scrollIntoView({behavior:'smooth', block:'end'});
+
+  const sendPanel = mk('div'); sendPanel.className='send-panel';
+  sendPanel.innerHTML = `
+    <div style="font-weight:700;color:#5b375e">Send directly to Pragadeesh</div>
+    <div style="font-size:13px;color:#6f5b78;margin-top:6px">Enter phone number (with country code) or email; default prefilled for convenience.</div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="recipient" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(200,180,200,0.12)" placeholder="+919876543210 or pragadeesh@example.com" value="+918148494339" />
+    </div>
+    <textarea id="sendMsg" style="width:100%;min-height:80px;border-radius:8px;padding:8px;border:1px solid rgba(200,180,200,0.12);margin-top:8px">Hi Pragadeesh — I downloaded my birthday response. I’ve attached the file '${filename}'. — Nikitha</textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+      <button id="waBtn" class="btn" style="background:linear-gradient(90deg,#ffd6e6,#e7d7ff);font-weight:700">Send by WhatsApp</button>
+      <button id="emailBtn" class="btn" style="background:linear-gradient(90deg,#ffd6e6,#e7d7ff);font-weight:700">Send by Email</button>
+      <button id="copyBtn" class="btn" style="background:linear-gradient(90deg,#ffd6e6,#e7d7ff);font-weight:700">Copy message</button>
+    </div>
+    <div style="font-size:13px;color:#6f5b78;margin-top:10px">Note: attach the downloaded JSON file when sending.</div>
+  `;
+  messages.appendChild(sendPanel);
+
+  document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const a = document.createElement('a'); a.href = fileUrl; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById('downloadBtn').textContent = 'Downloaded — thank you 💾';
+    document.getElementById('downloadBtn').disabled = true;
+  });
+
+  document.getElementById('waBtn').addEventListener('click', ()=> {
+    const to = (document.getElementById('recipient').value||'').trim();
+    const text = encodeURIComponent(document.getElementById('sendMsg').value + "\n\n(Attach the downloaded file.)");
+    let url;
+    if(to && /^[+0-9]{6,}$/.test(to.replace(/\s|-/g,''))){
+      url = `https://api.whatsapp.com/send?phone=${encodeURIComponent(to)}&text=${text}`;
+    } else {
+      url = `https://api.whatsapp.com/send?text=${text}`;
+    }
+    window.open(url, '_blank');
+  });
+
+  document.getElementById('emailBtn').addEventListener('click', ()=> {
+    const to = (document.getElementById('recipient').value||'').trim();
+    const subject = encodeURIComponent('Birthday response for Pragadeesh');
+    const body = encodeURIComponent(document.getElementById('sendMsg').value + "\n\n(Attach the downloaded file.)");
+    let mailto = 'mailto:';
+    if(to && to.includes('@')) mailto += encodeURIComponent(to);
+    mailto += `?subject=${subject}&body=${body}`;
+    window.location.href = mailto;
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', ()=> {
+    navigator.clipboard.writeText(document.getElementById('sendMsg').value).then(()=> {
+      document.getElementById('copyBtn').textContent = 'Copied ✅';
+      setTimeout(()=> document.getElementById('copyBtn').textContent = 'Copy message', 1500);
+    }).catch(()=> alert('Copy failed — please select and copy manually.'));
+  });
+}
+
+/* ====== feather-heart animation & auto-floating effect ====== */
+function animateFeatherHeart(){
+  const el = featherHeart;
+  el.animate([
+    { transform: 'translateY(0) scale(1)', opacity: 1 },
+    { transform: 'translateY(-36px) scale(1.06)', opacity: 0.95 },
+    { transform: 'translateY(-82px) scale(.98)', opacity: 0.8 }
+  ], { duration: 5000, iterations: 3, easing: 'ease-in-out' });
+}
+
+/* ====== car bounce animation (soft & classy) ====== */
+function carBounceSoft(){
+  const car = document.getElementById('car');
+  car.animate([
+    { transform: 'translateY(0) scale(1)' },
+    { transform: 'translateY(6px) scale(0.995)' },
+    { transform: 'translateY(-18px) scale(1.02)' },
+    { transform: 'translateY(0) scale(1)' }
+  ], { duration: 900, easing: 'cubic-bezier(.22,.9,.25,1)'});
+}
+
+/* ====== start / skip handlers (start animations + flow) ====== */
+startBtn.addEventListener('click', ()=>{
+  carBounceSoft();
+  runFullFlow(false);
+});
+skipBtn.addEventListener('click', ()=> {
+  // If user clicks global skip before flow, jump progress to near-finished
+  computeTotalSteps();
+  jumpProgressToFraction(0.95);
+  runFullFlow(true);
+});
+
+/* ====== initialize progress & small utilities ====== */
+computeTotalSteps();
+updateProgressUI();
+startMessageParticles(); // gentle background particles start immediately
+
+/* ====== done ====== */
+</script>
+</body>
+</html>
